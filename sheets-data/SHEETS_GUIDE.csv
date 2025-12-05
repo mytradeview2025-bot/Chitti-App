@@ -1,0 +1,46 @@
+PESHI CHITTI - GOOGLE SHEETS USER GUIDE
+Use this guide to understand how to update data in each sheet
+
+SHEET STRUCTURE REFERENCE
+Sheet Name,Column A,Column B,Column C,Column D,Column E,Column F,Column G,Column H,Column I,Column J
+Members,id,name,amount,,,,,,,
+ChittiDetails,month,principal,interest,,,,,,,
+LoanDetails,name,loanAmount,principal,interest,totalMonths,paidMonths,remainingMonths,currentMonth,note,
+MonthView,name,share,loanTaken,principal,interest,cutMonths,totalMonths,remainingMonths,total,currentMonth
+BoardMembers,name,position,phone,,,,,,,
+Agreements,id,details,,,,,,,,
+Abstract,label,value,highlight,currentMonth,note,,,,,
+News,id,date,time,content,,,,,,
+Events,id,title,date,description,,,,,,
+
+TELUGU MEANINGS
+Sheet,Column Names (Telugu)
+Members,"id = క్రమ సంఖ్య, name = పేరు, amount = షేర్ అమౌంట్"
+ChittiDetails,"month = నెల, principal = అసలు, interest = వడ్డీ"
+LoanDetails,"name = పేరు, loanAmount = తీసుకున్న అప్పు, principal = అసలు, interest = వడ్డీ"
+MonthView,"name = పేరు, share = షేర్, loanTaken = అప్పు, total = మొత్తం"
+BoardMembers,"name = పేరు, position = హోదా, phone = ఫోన్ నంబర్"
+Agreements,"id = క్రమ సంఖ్య, details = వివరాలు"
+Abstract,"label = వివరాలు, value = రూపాయలు, highlight = true లేదా false"
+News,"id = క్రమ సంఖ్య, date = తేదీ, time = సమయం, content = వార్త"
+Events,"id = క్రమ సంఖ్య, title = టైటిల్, date = తేదీ, description = వివరాలు"
+
+✅ DO's (చేయవలసినవి)
+Rule,Explanation
+మొదటి వరుస HEADER - మార్చకండి!,First row has HEADERS - Don't change!
+డేటాను Row 2 నుండి మొదలు పెట్టండి,Start data from Row 2
+తేదీలను TEXT గా టైప్ చేయండి,Type dates as: 06/12/2025 or డిసెంబర్ 2025
+ఆటో సేవ్ - 60 సెకన్లలో update,Auto saves - shows on website in 60 seconds
+News: కొత్త వార్త చివరి వరుసలో add చేయండి,New news in last row - shows first on website!
+
+❌ DON'Ts (చేయకూడనివి)
+Rule,Explanation
+Sheet పేర్లు మార్చకండి,Don't rename sheet tabs!
+Headers డిలీట్ చేయకండి,Don't delete the first row!
+కాలమ్‌ల క్రమం మార్చకండి,Don't change column order!
+ఖాళీ వరుసలు మధ్యలో వదలకండి,Don't leave empty rows in between!
+Sheet ను private చేయకండి,Don't make sheet private!
+
+⚠️ DATE TIP
+తేదీని టెక్స్ట్ గా టైప్ చేయండి,Type as plain text: 12/6/2025
+Google Date format వాడకండి,Don't use Google's date picker/format
