@@ -1,18 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, CircleDollarSign, TrendingUp } from "lucide-react";
 import { fetchSheetData, SHEET_NAMES } from "@/lib/googleSheets";
+import RefreshButton from "@/components/RefreshButton";
 
 export default function ChittiDetailsPage() {
   const [chittiData, setChittiData] = useState([]);
@@ -24,7 +16,6 @@ export default function ChittiDetailsPage() {
       try {
         setLoading(true);
         const data = await fetchSheetData(SHEET_NAMES.CHITTI_DETAILS);
-        // Map sheet columns: month, principal (అసలు), interest (కలసిన వడ్డీ)
         setChittiData(
           data.map((row) => ({
             month: row.month || row["నెల"] || "",
@@ -43,174 +34,126 @@ export default function ChittiDetailsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Back Button */}
-      <div className="bg-white px-4 py-2">
-        <Link href="/">
-          <Button
-            variant="ghost"
-            className="gap-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Button>
-        </Link>
-      </div>
-
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Header */}
-      <div
-        className="relative py-6 px-4 overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #6366f1 100%)",
-        }}
-      >
-        {/* Money bag icon */}
-        <div className="absolute right-4 top-1/2 -translate-y-1/2">
-          <svg
-            width="70"
-            height="80"
-            viewBox="0 0 70 80"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+      <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-slate-700/50">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
-            {/* Sparkles */}
-            <path d="M55 10 L58 5 L55 8 L52 5 Z" fill="#fbbf24" />
-            <path d="M60 15 L65 12 L62 15 L65 18 Z" fill="#fbbf24" />
-            {/* Money bag */}
-            <ellipse cx="35" cy="55" rx="25" ry="22" fill="#65a30d" />
-            <path
-              d="M25 35 Q35 25 45 35"
-              fill="#84cc16"
-              stroke="#65a30d"
-              strokeWidth="2"
-            />
-            <ellipse cx="35" cy="35" rx="8" ry="4" fill="#a3e635" />
-            {/* Rupee symbol */}
-            <text
-              x="35"
-              y="62"
-              textAnchor="middle"
-              fill="#fbbf24"
-              fontSize="24"
-              fontWeight="bold"
-            >
-              ₹
-            </text>
-          </svg>
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm">వెనుకకు</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+              <CircleDollarSign className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-slate-900 dark:text-white font-semibold">
+              చిట్టి
+            </span>
+          </div>
+          <RefreshButton />
         </div>
+      </header>
 
-        {/* Title */}
-        <div className="relative z-10">
-          <h1
-            className="text-3xl md:text-4xl font-bold"
-            style={{
-              color: "#fbbf24",
-              textShadow: "2px 2px 4px rgba(0,0,0,0.3)",
-            }}
-          >
-            20 Months
-          </h1>
-          <h1
-            className="text-3xl md:text-4xl font-bold ml-8"
-            style={{
-              color: "#fbbf24",
-              textShadow: "2px 2px 4px rgba(0,0,0,0.3)",
-            }}
-          >
-            Chitti Details
-          </h1>
-        </div>
+      {/* Title Section */}
+      <div className="px-4 py-6">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white text-center mb-1">
+          20 Months Chitti Details
+        </h1>
+        <p className="text-slate-400 text-center text-sm">
+          చిట్టి మొదలైన నెల : డిసెంబర్ 2024
+        </p>
       </div>
 
-      {/* Table Section */}
-      {loading && (
-        <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-          <span className="ml-2 text-gray-600">లోడ్ అవుతోంది...</span>
-        </div>
-      )}
+      {/* Content */}
+      <div className="px-4 pb-8">
+        {loading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
+            <span className="ml-3 text-slate-400">లోడ్ అవుతోంది...</span>
+          </div>
+        )}
 
-      {error && !loading && (
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center text-red-600 p-4">
-            <p>{error}</p>
-            <Button
+        {error && !loading && (
+          <div className="text-center py-20">
+            <p className="text-red-400 mb-4">{error}</p>
+            <button
               onClick={() => window.location.reload()}
-              className="mt-4"
-              variant="outline"
+              className="px-4 py-2 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white rounded-lg transition-colors"
             >
               మళ్ళీ ప్రయత్నించండి
-            </Button>
+            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {!loading && !error && (
-        <div className="flex-1 px-2 sm:px-4 py-4 sm:py-6 bg-white overflow-x-auto">
-          <div className="max-w-lg mx-auto min-w-[280px]">
-            <Table className="border-2 border-black w-full">
-              {/* Title Row */}
-              <TableHeader>
-                <TableRow>
-                  <TableHead
-                    colSpan={3}
-                    className="text-center text-red-600 font-bold text-sm sm:text-lg border-2 border-black bg-white py-2 sm:py-3 p-2"
-                  >
-                    చిట్టి మొదలైన నెల : డిసెంబర్ 2024
-                  </TableHead>
-                </TableRow>
-                <TableRow className="bg-gradient-to-b from-yellow-200 to-yellow-100">
-                  <TableHead className="text-center text-yellow-700 font-bold text-sm sm:text-base border-2 border-black p-2">
-                    నెల
-                  </TableHead>
-                  <TableHead className="text-center text-yellow-700 font-bold text-sm sm:text-base border-2 border-black p-2">
-                    అసలు
-                  </TableHead>
-                  <TableHead className="text-center text-yellow-700 font-bold text-sm sm:text-base border-2 border-black p-2">
-                    కలసిన వడ్డీ
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {chittiData.map((row, index) => (
-                  <TableRow key={index} className="hover:bg-gray-50">
-                    <TableCell className="text-center text-yellow-700 font-medium text-sm sm:text-base border-2 border-black p-2">
-                      {row.month}
-                    </TableCell>
-                    <TableCell className="text-center text-gray-800 font-bold text-base sm:text-lg border-2 border-black p-2">
-                      {row.principal}
-                    </TableCell>
-                    <TableCell className="text-center text-gray-800 font-bold text-base sm:text-lg border-2 border-black p-2">
-                      {row.interest}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+        {!loading && !error && (
+          <div className="space-y-3">
+            {/* Header Labels */}
+            <div className="bg-gradient-to-r from-amber-600/30 to-orange-600/30 backdrop-blur rounded-xl p-3 border border-amber-500/30 grid grid-cols-3 gap-2">
+              <span className="text-amber-400 font-semibold text-center">
+                నెల
+              </span>
+              <span className="text-amber-400 font-semibold text-center">
+                అసలు
+              </span>
+              <span className="text-amber-400 font-semibold text-center">
+                కలసిన వడ్డీ
+              </span>
+            </div>
+
+            {/* Month Cards */}
+            {chittiData.map((row, index) => (
+              <div
+                key={index}
+                className="bg-white dark:bg-slate-800/50 backdrop-blur rounded-xl p-4 border border-gray-200 dark:border-slate-700/50 grid grid-cols-3 gap-2 items-center hover:bg-gray-50 dark:hover:bg-slate-800/70 transition-colors"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-sm">
+                    {index + 1}
+                  </div>
+                  <span className="text-slate-700 dark:text-slate-300 font-medium text-sm">
+                    {row.month}
+                  </span>
+                </div>
+                <div className="text-center">
+                  <span className="text-slate-900 dark:text-white font-bold">
+                    ₹{Number(row.principal).toLocaleString()}
+                  </span>
+                </div>
+                <div className="text-center flex items-center justify-center gap-1">
+                  <TrendingUp className="w-4 h-4 text-green-600 dark:text-green-400" />
+                  <span className="text-green-600 dark:text-green-400 font-bold">
+                    ₹{Number(row.interest).toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            ))}
+
+            {/* Summary */}
+            <div className="mt-6 bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-600/20 dark:to-orange-600/20 backdrop-blur rounded-xl p-4 border border-amber-400 dark:border-amber-500/30">
+              <div className="flex justify-between items-center">
+                <span className="text-amber-700 dark:text-amber-400 font-semibold">
+                  మొత్తం నెలలు
+                </span>
+                <span className="text-slate-900 dark:text-white font-bold text-xl">
+                  20
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Footer */}
-      <div
-        className="py-3 px-4 mt-auto"
-        style={{
-          background:
-            "linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #db2777 100%)",
-        }}
-      >
+      <footer className="sticky bottom-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-t border-gray-200 dark:border-slate-700/50 py-3">
         <Link href="/">
-          <h2
-            className="text-center text-xl md:text-2xl font-bold text-yellow-400 tracking-wider cursor-pointer hover:text-yellow-300 transition-colors"
-            style={{
-              textShadow: "1px 1px 2px rgba(0,0,0,0.5)",
-            }}
-          >
-            PESHI ARTISANS CHITTI
-          </h2>
+          <p className="text-center text-slate-500 text-sm hover:text-slate-400 transition-colors">
+            పేషి ఆర్టిసన్స్ చిట్టి
+          </p>
         </Link>
-      </div>
+      </footer>
     </div>
   );
 }

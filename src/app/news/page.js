@@ -1,15 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  Newspaper,
+  Calendar,
+  Clock,
+  Check,
+  CheckCheck,
+} from "lucide-react";
 import { fetchSheetData, SHEET_NAMES } from "@/lib/googleSheets";
+import { useNewsNotifications } from "@/lib/useNewsNotifications";
+import RefreshButton from "@/components/RefreshButton";
 
 export default function LatestNewsPage() {
   const [newsItems, setNewsItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { markAsRead, markAllAsRead, isRead, updateUnreadCount } =
+    useNewsNotifications();
 
   useEffect(() => {
     async function loadData() {
@@ -17,13 +28,13 @@ export default function LatestNewsPage() {
         setLoading(true);
         const data = await fetchSheetData(SHEET_NAMES.NEWS);
         const mappedNews = data.map((row, index) => ({
-          id: row.id || index + 1,
+          id: row.id || `news-${index + 1}`,
           content: row.content || row["వార్త"] || row["న్యూస్"] || "",
           date: row.date || row["తేదీ"] || "",
           time: row.time || row["సమయం"] || "",
         }));
-        // Reverse to show newest (last row) first
         setNewsItems(mappedNews.reverse());
+        updateUnreadCount(mappedNews);
       } catch (err) {
         console.error("Failed to load news:", err);
         setError("డేటా లోడ్ చేయడంలో విఫలమైంది.");
@@ -32,221 +43,179 @@ export default function LatestNewsPage() {
       }
     }
     loadData();
-  }, []);
+  }, [updateUnreadCount]);
+
+  const handleNewsClick = (newsId) => {
+    markAsRead(newsId);
+    updateUnreadCount(newsItems);
+  };
+
+  const handleMarkAllRead = () => {
+    const allIds = newsItems.map((item) => item.id);
+    markAllAsRead(allIds);
+    updateUnreadCount(newsItems);
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-100">
-      {/* Back Button */}
-      <div className="bg-white px-4 py-2">
-        <Link href="/">
-          <Button
-            variant="ghost"
-            className="gap-2 text-purple-600 hover:text-purple-800 hover:bg-purple-50"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Button>
-        </Link>
-      </div>
-
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Header */}
-      <div
-        className="relative py-8 px-4 overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(135deg, #06b6d4 0%, #8b5cf6 50%, #6366f1 100%)",
-        }}
-      >
-        {/* Radial/tech pattern overlay */}
-        <div className="absolute inset-0 opacity-30">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `
-                radial-gradient(circle at 70% 50%, rgba(255,255,255,0.2) 0%, transparent 50%),
-                repeating-radial-gradient(circle at 70% 50%, transparent 0px, transparent 20px, rgba(255,255,255,0.05) 20px, rgba(255,255,255,0.05) 21px)
-              `,
-            }}
-          ></div>
-        </div>
-
-        {/* Megaphone Icon */}
-        <div className="absolute left-4 top-16">
-          <svg
-            width="60"
-            height="60"
-            viewBox="0 0 60 60"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+      <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-slate-700/50">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
-            {/* Megaphone body */}
-            <path
-              d="M15 25 L35 15 L35 45 L15 35 Z"
-              fill="#1e3a5f"
-              stroke="#0ea5e9"
-              strokeWidth="2"
-            />
-            <rect
-              x="8"
-              y="25"
-              width="8"
-              height="10"
-              rx="2"
-              fill="#1e3a5f"
-              stroke="#0ea5e9"
-              strokeWidth="2"
-            />
-            <ellipse
-              cx="38"
-              cy="30"
-              rx="8"
-              ry="12"
-              fill="#e0f2fe"
-              stroke="#0ea5e9"
-              strokeWidth="2"
-            />
-            {/* Handle */}
-            <path
-              d="M12 35 L12 45 L18 45 L18 35"
-              fill="none"
-              stroke="#0ea5e9"
-              strokeWidth="2"
-            />
-          </svg>
-        </div>
-
-        {/* Title */}
-        <div className="relative z-10 ml-16">
-          <h1
-            className="text-4xl md:text-5xl font-bold"
-            style={{
-              color: "#7c2d12",
-              textShadow: "2px 2px 4px rgba(0,0,0,0.2)",
-            }}
-          >
-            <span className="text-5xl md:text-6xl">L</span>ATEST
-          </h1>
-          <div className="flex items-center gap-2 mt-1">
-            <h1
-              className="text-4xl md:text-5xl font-bold"
-              style={{
-                color: "#15803d",
-                textShadow: "2px 2px 4px rgba(0,0,0,0.2)",
-              }}
-            >
-              <span className="text-5xl md:text-6xl">N</span>EWS
-            </h1>
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm">వెనుకకు</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center">
+              <Newspaper className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-slate-900 dark:text-white font-semibold">
+              వార్తలు
+            </span>
           </div>
+          <RefreshButton />
         </div>
+      </header>
+
+      {/* Title Section */}
+      <div className="px-4 py-6">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white text-center mb-1">
+          తాజా వార్తలు
+        </h1>
+        <p className="text-slate-600 dark:text-slate-400 text-center text-sm">
+          Latest News & Updates
+        </p>
+        {!loading && newsItems.length > 0 && (
+          <div className="flex justify-center mt-4">
+            <button
+              onClick={handleMarkAllRead}
+              className="flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-slate-700/50 hover:bg-gray-300 dark:hover:bg-slate-600/50 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors text-sm"
+            >
+              <CheckCheck className="w-4 h-4" />
+              అన్నింటినీ చదివాను
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* News Content */}
-      <div className="flex-1 px-4 py-8 bg-white">
+      {/* Content */}
+      <div className="px-4 pb-8">
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
-            <span className="ml-2 text-gray-600">లోడ్ అవుతోంది...</span>
+            <Loader2 className="w-8 h-8 animate-spin text-rose-500" />
+            <span className="ml-3 text-slate-600 dark:text-slate-400">
+              లోడ్ అవుతోంది...
+            </span>
           </div>
         )}
 
         {error && !loading && (
-          <div className="flex items-center justify-center py-20">
-            <div className="text-center text-red-600 p-4">
-              <p>{error}</p>
-              <Button
-                onClick={() => window.location.reload()}
-                className="mt-4"
-                variant="outline"
-              >
-                మళ్ళీ ప్రయత్నించండి
-              </Button>
-            </div>
+          <div className="text-center py-20">
+            <p className="text-red-400 mb-4">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white rounded-lg transition-colors"
+            >
+              మళ్ళీ ప్రయత్నించండి
+            </button>
           </div>
         )}
 
         {!loading && !error && (
-          <div className="max-w-2xl mx-auto space-y-6">
+          <div className="space-y-4">
             {newsItems.length === 0 ? (
-              <div className="text-center text-gray-400 py-20">
+              <div className="text-center text-slate-600 dark:text-slate-500 py-20">
                 ప్రస్తుతం వార్తలు లేవు
               </div>
             ) : (
-              newsItems.map((news) => (
-                <div
-                  key={news.id}
-                  className="bg-gray-50 rounded-lg p-4 border-l-4 border-purple-500"
-                >
-                  {/* Date and Time */}
-                  {(news.date || news.time) && (
-                    <div className="flex items-center gap-2 mb-2 text-sm text-gray-500">
-                      {news.date && (
-                        <span className="flex items-center gap-1">
-                          📅 {news.date}
+              newsItems.map((news, index) => {
+                const newsIsRead = isRead(news.id);
+                return (
+                  <div
+                    key={news.id}
+                    onClick={() => handleNewsClick(news.id)}
+                    className={`relative backdrop-blur border rounded-2xl p-5 transition-all cursor-pointer overflow-hidden ${
+                      newsIsRead
+                        ? "bg-gray-100 dark:bg-slate-800/30 border-gray-200 dark:border-slate-700/30 opacity-75"
+                        : "bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50 hover:bg-gray-50 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    {/* Read/Unread Badge */}
+                    <div className="absolute top-3 right-3 flex items-center gap-2">
+                      {index === 0 && !newsIsRead && (
+                        <span className="px-2 py-1 bg-rose-500 text-white text-xs font-bold rounded-full animate-pulse">
+                          NEW
                         </span>
                       )}
-                      {news.time && (
-                        <span className="flex items-center gap-1">
-                          🕐 {news.time}
-                        </span>
+                      {newsIsRead ? (
+                        <div className="flex items-center gap-1 text-emerald-400 text-xs">
+                          <CheckCheck className="w-4 h-4" />
+                          <span>Read</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1 text-blue-400 text-xs">
+                          <Check className="w-4 h-4" />
+                          <span>Unread</span>
+                        </div>
                       )}
                     </div>
-                  )}
-                  {/* News text */}
-                  <div className="flex gap-3">
-                    <div className="flex-shrink-0 mt-1">
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M7 11V5a2 2 0 0 1 4 0v6M11 9V4a2 2 0 0 1 4 0v5M15 8V5a2 2 0 0 1 4 0v9a8 8 0 0 1-8 8H9a8 8 0 0 1-6-2.7V13a2 2 0 0 1 4 0"
-                          stroke="#7c3aed"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          fill="none"
-                        />
-                      </svg>
-                    </div>
+
+                    {/* Date and Time */}
+                    {(news.date || news.time) && (
+                      <div className="flex items-center gap-4 mb-3">
+                        {news.date && (
+                          <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 text-sm">
+                            <Calendar className="w-4 h-4" />
+                            <span>{news.date}</span>
+                          </div>
+                        )}
+                        {news.time && (
+                          <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 text-sm">
+                            <Clock className="w-4 h-4" />
+                            <span>{news.time}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* News Content */}
                     <p
-                      className="text-lg leading-relaxed"
-                      style={{
-                        color: "#a16207",
-                        fontWeight: 500,
-                      }}
+                      className={`leading-relaxed pr-20 ${
+                        newsIsRead
+                          ? "text-slate-500 dark:text-slate-400"
+                          : "text-slate-900 dark:text-white"
+                      }`}
                     >
                       {news.content}
                     </p>
+
+                    {/* Decorative gradient line */}
+                    <div
+                      className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl ${
+                        newsIsRead
+                          ? "bg-gradient-to-b from-gray-300 via-gray-400 to-gray-500 dark:from-slate-500 dark:via-slate-600 dark:to-slate-700"
+                          : "bg-gradient-to-b from-rose-500 via-pink-500 to-purple-500"
+                      }`}
+                    ></div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}
       </div>
 
       {/* Footer */}
-      <div
-        className="py-3 px-4 mt-auto"
-        style={{
-          background:
-            "linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #db2777 100%)",
-        }}
-      >
+      <footer className="sticky bottom-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-t border-gray-200 dark:border-slate-700/50 py-3">
         <Link href="/">
-          <h2
-            className="text-center text-xl md:text-2xl font-bold text-yellow-400 tracking-wider cursor-pointer hover:text-yellow-300 transition-colors"
-            style={{
-              textShadow: "1px 1px 2px rgba(0,0,0,0.5)",
-            }}
-          >
-            PESHI ARTISANS CHITTI
-          </h2>
+          <p className="text-center text-slate-600 dark:text-slate-500 text-sm hover:text-slate-900 dark:hover:text-slate-400 transition-colors">
+            పేషి ఆర్టిసన్స్ చిట్టి
+          </p>
         </Link>
-      </div>
+      </footer>
     </div>
   );
 }

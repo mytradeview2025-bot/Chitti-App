@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, CalendarDays, Calendar } from "lucide-react";
 import { fetchSheetData, SHEET_NAMES } from "@/lib/googleSheets";
+import RefreshButton from "@/components/RefreshButton";
 
 export default function EventsDetailsPage() {
   const [events, setEvents] = useState([]);
@@ -35,153 +35,112 @@ export default function EventsDetailsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Back Button */}
-      <div className="bg-white px-4 py-2">
-        <Link href="/">
-          <Button
-            variant="ghost"
-            className="gap-2 text-teal-600 hover:text-teal-800 hover:bg-teal-50"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Button>
-        </Link>
-      </div>
-
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Header */}
-      <div
-        className="relative py-8 px-4 overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(135deg, #00CED1 0%, #20B2AA 30%, #008B8B 60%, #006666 100%)",
-        }}
-      >
-        {/* Tech/Tunnel effect overlay */}
-        <div className="absolute inset-0 opacity-30">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `
-              radial-gradient(circle at 50% 50%, transparent 20%, rgba(0,100,100,0.3) 70%),
-              repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(0,255,255,0.1) 50px, rgba(0,255,255,0.1) 51px),
-              repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(0,255,255,0.1) 50px, rgba(0,255,255,0.1) 51px)
-            `,
-            }}
-          ></div>
-          {/* Perspective lines effect */}
-          <div
-            className="absolute right-0 top-0 bottom-0 w-1/2"
-            style={{
-              background:
-                "linear-gradient(to right, transparent, rgba(0,255,255,0.1))",
-            }}
-          ></div>
+      <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-slate-700/50">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm">వెనుకకు</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center">
+              <CalendarDays className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-slate-900 dark:text-white font-semibold">
+              ఈవెంట్స్
+            </span>
+          </div>
+          <RefreshButton />
         </div>
+      </header>
 
-        {/* Title */}
-        <div className="relative z-10">
-          <h1
-            className="text-5xl md:text-6xl font-bold italic"
-            style={{
-              color: "#8B0000",
-              textShadow: "2px 2px 4px rgba(0,0,0,0.3)",
-            }}
-          >
-            Events
-          </h1>
-          <h1
-            className="text-5xl md:text-6xl font-bold italic text-right"
-            style={{
-              color: "#8B0000",
-              textShadow: "2px 2px 4px rgba(0,0,0,0.3)",
-            }}
-          >
-            Details
-          </h1>
-        </div>
+      {/* Title Section */}
+      <div className="px-4 py-6">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white text-center mb-1">
+          ఈవెంట్స్
+        </h1>
+        <p className="text-slate-600 dark:text-slate-400 text-center text-sm">
+          Upcoming Events
+        </p>
       </div>
 
-      {/* Content Area */}
-      <div className="flex-1 px-4 py-8 bg-white">
-        <div className="max-w-2xl mx-auto">
-          {loading && (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
-              <span className="ml-2 text-gray-600">లోడ్ అవుతోంది...</span>
-            </div>
-          )}
+      {/* Content */}
+      <div className="px-4 pb-8">
+        {loading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 animate-spin text-pink-500" />
+            <span className="ml-3 text-slate-600 dark:text-slate-400">
+              లోడ్ అవుతోంది...
+            </span>
+          </div>
+        )}
 
-          {error && !loading && (
-            <div className="flex items-center justify-center py-20">
-              <div className="text-center text-red-600 p-4">
-                <p>{error}</p>
-                <Button
-                  onClick={() => window.location.reload()}
-                  className="mt-4"
-                  variant="outline"
-                >
-                  మళ్ళీ ప్రయత్నించండి
-                </Button>
+        {error && !loading && (
+          <div className="text-center py-20">
+            <p className="text-red-400 mb-4">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white rounded-lg transition-colors"
+            >
+              మళ్ళీ ప్రయత్నించండి
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && (
+          <div className="space-y-4">
+            {events.length === 0 ? (
+              <div className="text-center text-slate-600 dark:text-slate-500 py-20">
+                ప్రస్తుతం ఈవెంట్స్ లేవు
               </div>
-            </div>
-          )}
-
-          {!loading && !error && (
-            <>
-              {events.length === 0 ? (
-                <div className="text-center text-gray-400 py-20">
-                  ప్రస్తుతం ఈవెంట్స్ లేవు
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {events.map((event) => (
-                    <div
-                      key={event.id}
-                      className="bg-gray-50 rounded-lg p-4 border border-gray-200"
-                    >
-                      {event.title && (
-                        <h3 className="text-xl font-bold text-teal-700 mb-2">
-                          {event.title}
-                        </h3>
-                      )}
-                      {event.date && (
-                        <p className="text-base font-semibold text-orange-600 mb-2">
-                          📅 {event.date}
-                        </p>
-                      )}
-                      {event.description && (
-                        <p className="text-gray-700">{event.description}</p>
-                      )}
+            ) : (
+              events.map((event) => (
+                <div
+                  key={event.id}
+                  className="bg-white dark:bg-slate-800/50 backdrop-blur border border-gray-200 dark:border-slate-700/50 rounded-2xl overflow-hidden hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  {/* Date Banner */}
+                  {event.date && (
+                    <div className="bg-gradient-to-r from-pink-500 to-rose-500 px-4 py-2 flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-white" />
+                      <span className="text-slate-900 dark:text-white font-medium text-sm">
+                        {event.date}
+                      </span>
                     </div>
-                  ))}
+                  )}
+
+                  {/* Content */}
+                  <div className="p-4">
+                    {event.title && (
+                      <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
+                        {event.title}
+                      </h3>
+                    )}
+                    {event.description && (
+                      <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                        {event.description}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              )}
-            </>
-          )}
-        </div>
+              ))
+            )}
+          </div>
+        )}
       </div>
 
       {/* Footer */}
-      <div
-        className="py-3 px-4"
-        style={{
-          background:
-            "linear-gradient(135deg, #00CED1 0%, #20B2AA 50%, #008B8B 100%)",
-        }}
-      >
+      <footer className="sticky bottom-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-t border-gray-200 dark:border-slate-700/50 py-3">
         <Link href="/">
-          <h2
-            className="text-center text-xl md:text-2xl font-bold tracking-wider cursor-pointer hover:opacity-80 transition-opacity"
-            style={{
-              color: "#1a0a4e",
-              textShadow: "1px 1px 2px rgba(255,255,255,0.3)",
-            }}
-          >
-            PESHI ARTISANS CHITTI
-          </h2>
+          <p className="text-center text-slate-600 dark:text-slate-500 text-sm hover:text-slate-900 dark:hover:text-slate-400 transition-colors">
+            పేషి ఆర్టిసన్స్ చిట్టి
+          </p>
         </Link>
-      </div>
+      </footer>
     </div>
   );
 }

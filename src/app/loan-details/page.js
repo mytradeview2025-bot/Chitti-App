@@ -1,18 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Wallet } from "lucide-react";
 import { fetchSheetData, SHEET_NAMES } from "@/lib/googleSheets";
+import RefreshButton from "@/components/RefreshButton";
 
 export default function LoanDetailsPage() {
   const [loanData, setLoanData] = useState({
@@ -42,7 +34,6 @@ export default function LoanDetailsPage() {
         const data = await fetchSheetData(SHEET_NAMES.LOAN_DETAILS);
 
         if (data.length > 0) {
-          // Extract data from rows - each row is a member
           const members = [];
           const loanAmount = [];
           const principal = [];
@@ -73,7 +64,6 @@ export default function LoanDetailsPage() {
             remainingMonths,
           });
 
-          // Calculate totals
           const totalLoan = loanAmount.reduce(
             (sum, val) => sum + (Number(val) || 0),
             0
@@ -94,7 +84,6 @@ export default function LoanDetailsPage() {
             totalCollection: totalPrincipal + totalInterest,
           });
 
-          // Check for month and note in first row metadata
           if (data[0].currentMonth || data[0]["ప్రస్తుత నెల"]) {
             setCurrentMonth(data[0].currentMonth || data[0]["ప్రస్తుత నెల"]);
           }
@@ -113,292 +102,182 @@ export default function LoanDetailsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Back Button */}
-      <div className="bg-white px-4 py-2">
-        <Link href="/">
-          <Button
-            variant="ghost"
-            className="gap-2 text-green-600 hover:text-green-800 hover:bg-green-50"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Button>
-        </Link>
-      </div>
-
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Header */}
-      <div
-        className="relative py-6 px-4 overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(135deg, #65a30d 0%, #84cc16 50%, #a3e635 100%)",
-        }}
-      >
-        {/* Money/Rupee Icon */}
-        <div className="absolute left-4 top-1/2 -translate-y-1/2">
-          <svg
-            width="80"
-            height="100"
-            viewBox="0 0 80 100"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+      <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-slate-700/50">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
-            {/* Hand holding money */}
-            <path
-              d="M20 70 Q10 60 15 45 Q20 30 35 35 L50 40 Q60 42 55 55 Q50 70 35 75 Z"
-              fill="#1d4ed8"
-              stroke="#1e40af"
-              strokeWidth="2"
-            />
-            {/* Rupee symbol */}
-            <circle
-              cx="45"
-              cy="25"
-              r="18"
-              fill="#22c55e"
-              stroke="#15803d"
-              strokeWidth="2"
-            />
-            <text
-              x="45"
-              y="32"
-              textAnchor="middle"
-              fill="white"
-              fontSize="20"
-              fontWeight="bold"
-            >
-              ₹
-            </text>
-          </svg>
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm">వెనుకకు</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
+              <Wallet className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-slate-900 dark:text-white font-semibold">
+              లోన్
+            </span>
+          </div>
+          <RefreshButton />
         </div>
+      </header>
 
-        {/* Title */}
-        <div className="relative z-10 ml-20 text-right pr-4">
-          <h1
-            className="text-3xl md:text-4xl font-bold"
-            style={{
-              color: "#dc2626",
-              textShadow: "1px 1px 2px rgba(0,0,0,0.2)",
-            }}
-          >
-            లోన్ తీసుకున్న
-          </h1>
-          <h1
-            className="text-3xl md:text-4xl font-bold"
-            style={{
-              color: "#eab308",
-              textShadow: "1px 1px 2px rgba(0,0,0,0.2)",
-            }}
-          >
-            వారి వివరాలు
-          </h1>
-        </div>
-      </div>
-
-      {/* Month Title */}
-      <div className="py-3 bg-white border-b">
-        <h2 className="text-center text-xl font-bold text-green-600">
+      {/* Title Section */}
+      <div className="px-4 py-6">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white text-center mb-1">
+          లోన్ తీసుకున్న వారి వివరాలు
+        </h1>
+        <p className="text-slate-600 dark:text-slate-400 text-center text-sm">
           నెల : {currentMonth}
-        </h2>
+        </p>
       </div>
 
-      {/* Loading/Error States */}
-      {loading && (
-        <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-green-600" />
-          <span className="ml-2 text-gray-600">లోడ్ అవుతోంది...</span>
-        </div>
-      )}
+      {/* Content */}
+      <div className="px-4 pb-8">
+        {loading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 animate-spin text-green-500" />
+            <span className="ml-3 text-slate-600 dark:text-slate-400">
+              లోడ్ అవుతోంది...
+            </span>
+          </div>
+        )}
 
-      {error && !loading && (
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center text-red-600 p-4">
-            <p>{error}</p>
-            <Button
+        {error && !loading && (
+          <div className="text-center py-20">
+            <p className="text-red-400 mb-4">{error}</p>
+            <button
               onClick={() => window.location.reload()}
-              className="mt-4"
-              variant="outline"
+              className="px-4 py-2 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white rounded-lg transition-colors"
             >
               మళ్ళీ ప్రయత్నించండి
-            </Button>
+            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Table Section */}
-      {!loading && !error && (
-        <div className="flex-1 px-1 sm:px-2 py-4 bg-white overflow-x-auto">
-          <div className="min-w-[500px] max-w-4xl mx-auto">
-            <Table className="border-2 border-black text-[10px] sm:text-xs w-full">
-              <TableHeader>
-                <TableRow className="bg-gradient-to-b from-yellow-200 to-yellow-100">
-                  <TableHead className="text-center text-gray-700 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    పేరు --&gt;
-                  </TableHead>
-                  {loanData.members.map((member, idx) => (
-                    <TableHead
-                      key={idx}
-                      className="text-center text-gray-800 font-bold border-2 border-black text-[10px] sm:text-xs p-1"
-                    >
+        {!loading && !error && (
+          <div className="space-y-4">
+            {/* Summary Cards */}
+            <div className="grid grid-cols-2 gap-3 mb-6">
+              <div className="bg-white dark:bg-slate-800/50 backdrop-blur rounded-xl p-4 border border-gray-200 dark:border-slate-700/50">
+                <p className="text-slate-600 dark:text-slate-400 text-xs mb-1">
+                  మొత్తం అప్పు
+                </p>
+                <p className="text-slate-900 dark:text-white font-bold text-lg">
+                  ₹{totals.loanAmount.toLocaleString()}
+                </p>
+              </div>
+              <div className="bg-white dark:bg-slate-800/50 backdrop-blur rounded-xl p-4 border border-gray-200 dark:border-slate-700/50">
+                <p className="text-slate-600 dark:text-slate-400 text-xs mb-1">
+                  మొత్తం వసూలు
+                </p>
+                <p className="text-green-600 dark:text-green-400 font-bold text-lg">
+                  ₹{totals.totalCollection.toLocaleString()}
+                </p>
+              </div>
+            </div>
+
+            {/* Member Cards */}
+            {loanData.members.map((member, idx) => (
+              <div
+                key={idx}
+                className="bg-white dark:bg-slate-800/50 backdrop-blur rounded-2xl p-4 border border-gray-200 dark:border-slate-700/50"
+              >
+                {/* Member Header */}
+                <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-200 dark:border-slate-700/50">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-lg">
+                      {member.charAt(0)}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-slate-900 dark:text-white font-semibold text-lg">
                       {member}
-                    </TableHead>
-                  ))}
-                  <TableHead className="text-center text-gray-800 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    మొత్తం
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {/* Loan Amount Row */}
-                <TableRow className="bg-yellow-50">
-                  <TableCell className="text-red-600 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    తీసుకున్న అప్పు
-                    <br />
-                    మొత్తం (రూ)
-                  </TableCell>
-                  {loanData.loanAmount.map((amount, idx) => (
-                    <TableCell
-                      key={idx}
-                      className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"
-                    >
-                      {amount}
-                    </TableCell>
-                  ))}
-                  <TableCell className="text-center text-gray-800 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    {totals.loanAmount}
-                  </TableCell>
-                </TableRow>
+                    </h3>
+                    <p className="text-slate-600 dark:text-slate-400 text-sm">
+                      అప్పు: ₹
+                      {Number(loanData.loanAmount[idx] || 0).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
 
-                {/* Principal Row */}
-                <TableRow>
-                  <TableCell
-                    className="text-gray-700 font-medium border-2 border-black text-[10px] sm:text-xs p-1"
-                    rowSpan={1}
-                  >
-                    <span className="text-red-600">కడుతున్న</span>
-                    <br />
-                    <span className="text-red-600">సాదారణ</span>
-                    <br />
-                    <span className="text-red-600">అప్పు (రూ)</span>
-                    <span className="text-green-700 ml-1">అసలు</span>
-                  </TableCell>
-                  {loanData.principal.map((amount, idx) => (
-                    <TableCell
-                      key={idx}
-                      className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"
-                    >
-                      {amount}
-                    </TableCell>
-                  ))}
-                  <TableCell className="text-center text-gray-800 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    {totals.principal}
-                  </TableCell>
-                </TableRow>
+                {/* Details Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-gray-100 dark:bg-slate-700/30 rounded-lg p-3">
+                    <p className="text-slate-600 dark:text-slate-400 text-xs mb-1">
+                      అసలు
+                    </p>
+                    <p className="text-slate-900 dark:text-white font-semibold">
+                      ₹{loanData.principal[idx]}
+                    </p>
+                  </div>
+                  <div className="bg-gray-100 dark:bg-slate-700/30 rounded-lg p-3">
+                    <p className="text-slate-600 dark:text-slate-400 text-xs mb-1">
+                      వడ్డీ
+                    </p>
+                    <p className="text-amber-600 dark:text-amber-400 font-semibold">
+                      ₹{loanData.interest[idx]}
+                    </p>
+                  </div>
+                  <div className="bg-gray-100 dark:bg-slate-700/30 rounded-lg p-3">
+                    <p className="text-slate-600 dark:text-slate-400 text-xs mb-1">
+                      కట్టిన నెలలు
+                    </p>
+                    <p className="text-green-600 dark:text-green-400 font-semibold">
+                      {loanData.paidMonths[idx]} / {loanData.totalMonths[idx]}
+                    </p>
+                  </div>
+                  <div className="bg-gray-100 dark:bg-slate-700/30 rounded-lg p-3">
+                    <p className="text-slate-600 dark:text-slate-400 text-xs mb-1">
+                      మిగిలిన నెలలు
+                    </p>
+                    <p className="text-orange-600 dark:text-orange-400 font-semibold">
+                      {loanData.remainingMonths[idx]}
+                    </p>
+                  </div>
+                </div>
 
-                {/* Interest Row */}
-                <TableRow>
-                  <TableCell className="text-green-700 font-medium border-2 border-black text-[10px] sm:text-xs p-1 pl-4 sm:pl-12">
-                    వడ్డీ
-                  </TableCell>
-                  {loanData.interest.map((amount, idx) => (
-                    <TableCell
-                      key={idx}
-                      className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"
-                    >
-                      {amount}
-                    </TableCell>
-                  ))}
-                  <TableCell className="text-center text-gray-800 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    {totals.interest}
-                  </TableCell>
-                </TableRow>
+                {/* Progress Bar */}
+                <div className="mt-4">
+                  <div className="h-2 bg-gray-300 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-500"
+                      style={{
+                        width: `${
+                          (Number(loanData.paidMonths[idx]) /
+                            Number(loanData.totalMonths[idx])) *
+                          100
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
 
-                {/* Total Months Row */}
-                <TableRow className="bg-yellow-50">
-                  <TableCell className="text-red-600 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    మొత్తం నెలలు
-                  </TableCell>
-                  {loanData.totalMonths.map((months, idx) => (
-                    <TableCell
-                      key={idx}
-                      className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"
-                    >
-                      {months}
-                    </TableCell>
-                  ))}
-                  <TableCell className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1">
-                    10
-                  </TableCell>
-                </TableRow>
-
-                {/* Paid Months Row */}
-                <TableRow>
-                  <TableCell className="text-red-600 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    కట్టిన నెలలు
-                  </TableCell>
-                  {loanData.paidMonths.map((months, idx) => (
-                    <TableCell
-                      key={idx}
-                      className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"
-                    >
-                      {months}
-                    </TableCell>
-                  ))}
-                  <TableCell className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"></TableCell>
-                </TableRow>
-
-                {/* Remaining Months Row */}
-                <TableRow className="bg-yellow-50">
-                  <TableCell className="text-red-600 font-bold border-2 border-black text-[10px] sm:text-xs p-1">
-                    కట్ట వలసిన
-                    <br />
-                    నెలలు
-                  </TableCell>
-                  {loanData.remainingMonths.map((months, idx) => (
-                    <TableCell
-                      key={idx}
-                      className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"
-                    >
-                      {months}
-                    </TableCell>
-                  ))}
-                  <TableCell className="text-center text-gray-800 border-2 border-black text-[10px] sm:text-xs p-1"></TableCell>
-                </TableRow>
-
-                {/* Total Collection Row */}
-                <TableRow>
-                  <TableCell
-                    colSpan={8}
-                    className="text-red-600 font-bold border-2 border-black text-[10px] sm:text-xs p-1"
-                  >
-                    మొత్తం వసూల్ ఐన రూపాయలు
-                  </TableCell>
-                  <TableCell className="text-center text-gray-800 font-bold border-2 border-black text-[10px] sm:text-xs bg-yellow-100 p-1">
-                    {totals.totalCollection}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-
-            {/* Note */}
+            {/* Note Section */}
             {note && (
-              <div className="mt-4 px-2">
-                <p className="text-red-600 text-sm font-medium">{note}</p>
+              <div className="mt-6 bg-amber-50 dark:bg-amber-500/10 border border-amber-400 dark:border-amber-500/30 rounded-xl p-4">
+                <p className="text-amber-700 dark:text-amber-400 text-sm leading-relaxed">
+                  📝 {note}
+                </p>
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Footer */}
-      <div className="bg-blue-600 py-3 px-4 mt-auto">
+      <footer className="sticky bottom-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-t border-gray-200 dark:border-slate-700/50 py-3">
         <Link href="/">
-          <h2 className="text-center text-xl md:text-2xl font-bold text-yellow-400 tracking-wider cursor-pointer hover:text-yellow-300 transition-colors">
-            PESHI ARTISANS CHITTI
-          </h2>
+          <p className="text-center text-slate-500 text-sm hover:text-slate-400 transition-colors">
+            పేషి ఆర్టిసన్స్ చిట్టి
+          </p>
         </Link>
-      </div>
+      </footer>
     </div>
   );
 }

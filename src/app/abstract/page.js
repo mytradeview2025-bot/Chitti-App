@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  PieChart,
+  TrendingUp,
+  TrendingDown,
+} from "lucide-react";
 import { fetchSheetData, SHEET_NAMES } from "@/lib/googleSheets";
+import RefreshButton from "@/components/RefreshButton";
 
 export default function TotalAbstractPage() {
   const [abstractData, setAbstractData] = useState([]);
@@ -37,7 +35,6 @@ export default function TotalAbstractPage() {
           }))
         );
 
-        // Get metadata from first row if available
         if (data[0]?.currentMonth || data[0]?.["ప్రస్తుత నెల"]) {
           setCurrentMonth(data[0].currentMonth || data[0]["ప్రస్తుత నెల"]);
         }
@@ -55,145 +52,129 @@ export default function TotalAbstractPage() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {/* Back Button */}
-      <div className="bg-white px-4 py-2">
-        <Link href="/">
-          <Button
-            variant="ghost"
-            className="gap-2 text-green-600 hover:text-green-800 hover:bg-green-50"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Button>
-        </Link>
-      </div>
-
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Header */}
-      <div
-        className="relative py-6 px-4 overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(135deg, #84cc16 0%, #a3e635 50%, #bef264 100%)",
-        }}
-      >
-        {/* Title */}
-        <div className="relative z-10">
-          <h1
-            className="text-3xl md:text-4xl font-bold tracking-wider text-center"
-            style={{
-              color: "#713f12",
-              textShadow: "2px 2px 4px rgba(0,0,0,0.2)",
-              fontStyle: "italic",
-            }}
+      <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-slate-700/50">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
-            MAIN ABSTRACT
-          </h1>
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm">వెనుకకు</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center">
+              <PieChart className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-slate-900 dark:text-white font-semibold">
+              సారాంశం
+            </span>
+          </div>
+          <RefreshButton />
         </div>
+      </header>
+
+      {/* Title Section */}
+      <div className="px-4 py-6">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white text-center mb-1">
+          మొత్తం సారాంశం
+        </h1>
+        <p className="text-slate-600 dark:text-slate-400 text-center text-sm">
+          Abstract as on {currentMonth}
+        </p>
       </div>
 
-      {/* Sub Header */}
-      <div className="py-4 px-4 bg-white border-b-2 border-gray-300">
-        <h2 className="text-center text-xl font-bold text-red-600">
-          ప్రస్తుత స్థితి
-        </h2>
-        <h3 className="text-center text-lg font-semibold text-red-600">
-          (Abstract as on {currentMonth}
-        </h3>
-        <h3 className="text-center text-lg font-semibold text-red-600">
-          after collection)
-        </h3>
-      </div>
+      {/* Content */}
+      <div className="px-4 pb-8">
+        {loading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+            <span className="ml-3 text-slate-600 dark:text-slate-400">
+              లోడ్ అవుతోంది...
+            </span>
+          </div>
+        )}
 
-      {/* Loading/Error States */}
-      {loading && (
-        <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-green-600" />
-          <span className="ml-2 text-gray-600">లోడ్ అవుతోంది...</span>
-        </div>
-      )}
-
-      {error && !loading && (
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center text-red-600 p-4">
-            <p>{error}</p>
-            <Button
+        {error && !loading && (
+          <div className="text-center py-20">
+            <p className="text-red-400 mb-4">{error}</p>
+            <button
               onClick={() => window.location.reload()}
-              className="mt-4"
-              variant="outline"
+              className="px-4 py-2 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white rounded-lg transition-colors"
             >
               మళ్ళీ ప్రయత్నించండి
-            </Button>
+            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Table Section */}
-      {!loading && !error && (
-        <div className="flex-1 px-2 sm:px-4 py-4 bg-white overflow-x-auto">
-          <div className="max-w-lg mx-auto min-w-[300px]">
-            <Table className="border-2 border-gray-400 w-full">
-              <TableHeader>
-                <TableRow className="bg-gradient-to-b from-green-200 to-green-100">
-                  <TableHead className="text-center text-red-600 font-bold text-sm sm:text-lg border-2 border-gray-400 p-2">
-                    వివరాలు
-                  </TableHead>
-                  <TableHead className="text-center text-red-600 font-bold text-sm sm:text-lg border-2 border-gray-400 w-20 sm:w-28 p-2">
-                    రూపాయలు
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {abstractData.map((row, index) => (
-                  <TableRow
-                    key={index}
-                    className={
-                      row.highlight ? "bg-yellow-100" : "hover:bg-gray-50"
-                    }
+        {!loading && !error && (
+          <div className="space-y-3">
+            {abstractData.map((row, index) => (
+              <div
+                key={index}
+                className={`rounded-xl p-4 flex items-center justify-between ${
+                  row.highlight
+                    ? "bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/30"
+                    : "bg-white dark:bg-slate-800/50 backdrop-blur border border-gray-200 dark:border-slate-700/50"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                      row.highlight
+                        ? "bg-gradient-to-br from-amber-500 to-orange-500"
+                        : "bg-gray-200 dark:bg-slate-700"
+                    }`}
                   >
-                    <TableCell
-                      className={`text-sm sm:text-lg border-2 border-gray-400 pl-2 sm:pl-4 p-2 break-words ${
-                        row.highlight
-                          ? "font-bold text-red-600"
-                          : "text-yellow-700"
-                      }`}
-                    >
-                      {row.label}
-                    </TableCell>
-                    <TableCell
-                      className={`text-center text-base sm:text-xl border-2 border-gray-400 p-2 ${
-                        row.highlight
-                          ? "font-bold text-red-600"
-                          : "font-bold text-gray-800"
-                      }`}
-                    >
-                      {row.value}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    {row.highlight ? (
+                      <TrendingUp className="w-5 h-5 text-white" />
+                    ) : (
+                      <TrendingDown className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                    )}
+                  </div>
+                  <span
+                    className={`font-medium ${
+                      row.highlight
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-slate-700 dark:text-slate-300"
+                    }`}
+                  >
+                    {row.label}
+                  </span>
+                </div>
+                <span
+                  className={`font-bold text-lg ${
+                    row.highlight
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-slate-900 dark:text-white"
+                  }`}
+                >
+                  ₹{row.value}
+                </span>
+              </div>
+            ))}
 
             {/* Note Section */}
             {note && (
-              <div className="mt-6 px-2 py-3 bg-yellow-50 rounded-lg">
-                <p className="text-red-600 text-sm font-medium leading-relaxed whitespace-pre-line">
-                  {note}
+              <div className="mt-6 bg-amber-50 dark:bg-amber-500/10 border border-amber-400 dark:border-amber-500/30 rounded-xl p-4">
+                <p className="text-amber-700 dark:text-amber-400 text-sm leading-relaxed whitespace-pre-line">
+                  📝 {note}
                 </p>
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Footer */}
-      <div className="bg-blue-600 py-3 px-4 mt-auto">
+      <footer className="sticky bottom-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-t border-gray-200 dark:border-slate-700/50 py-3">
         <Link href="/">
-          <h2 className="text-center text-xl md:text-2xl font-bold text-yellow-400 tracking-wider cursor-pointer hover:text-yellow-300 transition-colors">
-            PESHI ARTISANS CHITTI
-          </h2>
+          <p className="text-center text-slate-500 text-sm hover:text-slate-400 transition-colors">
+            పేషి ఆర్టిసన్స్ చిట్టి
+          </p>
         </Link>
-      </div>
+      </footer>
     </div>
   );
 }
